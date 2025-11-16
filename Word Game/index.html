@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Word Game: Galaxy Edition</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&family=Fredoka+One&display=swap" rel="stylesheet">
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <div id="loadingScreen" class="loading-screen hidden">
+        <div class="spinner"></div>
+        <p>Loading System...</p>
+    </div>
+
+    <div id="appContainer" class="app-container">
+        
+        <div id="menuScreen" class="screen active">
+            <div class="logo-section">
+                <h1 class="game-title">WORD GAME</h1>
+                <p class="game-subtitle">GALACTIC VOCAB TRAINING</p>
+            </div>
+            
+            <div class="menu-grid">
+                <button class="btn btn-menu btn-info" onclick="UI.modal.open('setModal')">
+                    <div class="btn-content">
+                        <i data-lucide="library"></i>
+                        <span>เลือกชุดฝึก (Select Set)</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="arrow-icon"></i>
+                </button>
+
+                <button class="btn btn-menu btn-primary" onclick="Game.start('practice')">
+                    <div class="btn-content">
+                        <i data-lucide="book-open"></i>
+                        <span>ตะลุยด่าน (All Levels)</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="arrow-icon"></i>
+                </button>
+
+                <button class="btn btn-menu btn-danger" onclick="Game.start('marathon')">
+                    <div class="btn-content">
+                        <i data-lucide="flame"></i>
+                        <span>โหมดมาราธอน (Survival)</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="arrow-icon"></i>
+                </button>
+
+                <button class="btn btn-menu btn-warning" onclick="UI.modal.open('timeModal')">
+                    <div class="btn-content">
+                        <i data-lucide="timer"></i>
+                        <span>โหมดแข่งขัน (Time Attack)</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="arrow-icon"></i>
+                </button>
+            </div>
+
+            <div class="footer-controls">
+                <button class="btn-icon" id="soundBtn" onclick="Sound.toggle()" title="เปิด/ปิดเสียง">
+                    <i data-lucide="volume-x"></i>
+                </button>
+                <div class="credits">
+                    Dev by <span class="author">nmt35</span> <i data-lucide="heart" class="heart-icon"></i>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameScreen" class="screen">
+            <div class="game-header">
+                <button class="btn-icon" onclick="Game.home()" title="กลับหน้าหลัก">
+                    <i data-lucide="home"></i>
+                </button>
+                
+                <div class="stats-container">
+                    <div class="stat-box level-box">
+                        <span class="stat-label" id="levelLabel">LEVEL</span>
+                        <span class="stat-value" id="levelValue">1</span>
+                    </div>
+                    <div class="stat-box score-box">
+                        <span class="stat-label">SCORE</span>
+                        <span class="stat-value" id="scoreValue">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- เพิ่มส่วนแสดงหัวใจสำหรับโหมดมาราธอน -->
+            <div class="hearts-container" id="heartsContainer">
+                <!-- หัวใจจะถูกสร้างโดย JavaScript -->
+            </div>
+
+            <div class="question-card">
+                <div class="thai-word" id="thaiDisplay">...</div>
+                <div class="hint-text" id="hintDisplay">...</div>
+            </div>
+
+            <div class="slots-grid" id="slotsArea"></div>
+
+            <div class="input-area">
+                <input type="text" id="inputBox" placeholder="Type here..." autocomplete="off">
+            </div>
+            
+            <div class="feedback-area" id="feedbackDisplay"></div>
+
+            <div class="action-bar">
+                <button class="btn btn-action btn-secondary" id="btnHint" onclick="Game.useHint()">
+                    <i data-lucide="lightbulb"></i> <span>Hint (-20)</span>
+                </button>
+                
+                <button class="btn btn-action btn-tertiary" id="btnGiveUp" onclick="Game.giveUp()">
+                    <i data-lucide="flag"></i> <span>Give Up</span>
+                </button>
+                
+                <button class="btn btn-action btn-success" id="btnSubmit" onclick="Game.check()">
+                    <span>Submit</span> <i data-lucide="send"></i>
+                </button>
+                
+                <button class="btn btn-action btn-next hidden" id="btnNext" onclick="Game.next()">
+                    <span>Next Level</span> <i data-lucide="arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="resultScreen" class="screen">
+            <div class="result-content">
+                <div class="trophy-icon">
+                    <i data-lucide="trophy"></i>
+                </div>
+                <h2 class="result-title">MISSION OVER</h2>
+                <p class="result-desc" id="endReason">...</p>
+                
+                <div class="score-summary">
+                    <div class="summary-item">
+                        <span>Total Score</span>
+                        <span class="summary-value" id="finalScore">0</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Coins Earned</span>
+                        <span class="summary-value coins" id="finalCoins">
+                            <i data-lucide="coins" style="width:24px;"></i> 0
+                        </span>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-restart" onclick="Game.home()">
+                    <i data-lucide="rotate-ccw"></i> Play Again
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="timeModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 class="modal-header">⏱️ Select Time</h3>
+            <div class="grid-options">
+                <button class="btn btn-outline" onclick="Game.start('timer', 1)">1 Min</button>
+                <button class="btn btn-outline" onclick="Game.start('timer', 3)">3 Min</button>
+                <button class="btn btn-outline" onclick="Game.start('timer', 3)">5 Min</button>
+            </div>
+            <button class="btn-cancel" onclick="UI.modal.close('timeModal')">Cancel</button>
+        </div>
+    </div>
+
+    <div id="setModal" class="modal-overlay">
+        <div class="modal-box wide">
+            <h3 class="modal-header"><i data-lucide="library"></i> Select Set</h3>
+            <div class="set-grid-container" id="setGridContainer">
+                </div>
+            <button class="btn-cancel" onclick="UI.modal.close('setModal')">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Modal สำหรับแสดงรายละเอียดคำศัพท์ -->
+    <div id="wordDetailModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 class="modal-header"><i data-lucide="book-open"></i> Word Details</h3>
+            <div class="word-detail-content">
+                <div class="word-pair">
+                    <span class="word-label">English:</span>
+                    <span class="word-value" id="detailEnglish">-</span>
+                </div>
+                <div class="word-pair">
+                    <span class="word-label">Meaning:</span>
+                    <span class="word-value" id="detailMeaning">-</span>
+                </div>
+            </div>
+            <button class="btn-cancel" onclick="UI.modal.close('wordDetailModal')">Close</button>
+        </div>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+    
+    <script>
+        window.onload = () => {
+            lucide.createIcons();
+            if(window.particlesJS) {
+                particlesJS("particles-js", {
+                    "particles": {
+                        "number": { "value": 80 },
+                        "color": { "value": "#ffffff" },
+                        "shape": { "type": "circle" },
+                        "opacity": { "value": 0.5, "random": true },
+                        "size": { "value": 2, "random": true },
+                        "move": { "enable": true, "speed": 0.5, "direction": "none", "random": true, "out_mode": "out" },
+                        "line_linked": { "enable": false }
+                    },
+                    "interactivity": {
+                        "detect_on": "canvas",
+                        "events": { "onhover": { "enable": false } }
+                    },
+                    "retina_detect": true
+                });
+            }
+            const loader = document.getElementById('loadingScreen');
+            const app = document.getElementById('appContainer');
+            if(loader) loader.style.display = 'none';
+            if(app) {
+                app.style.opacity = '1';
+                app.style.transform = 'translateY(0) scale(1)';
+            }
+        };
+    </script>
+</body>
+</html>
